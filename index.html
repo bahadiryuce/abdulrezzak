@@ -76,6 +76,23 @@ footer a{color:var(--mint)}
 .hum canvas{width:100%;height:80px;background:#0e0914;border-radius:10px}
 label.btn{display:inline-flex;align-items:center;cursor:pointer}
 #linkIn{flex:1 1 220px}
+.stage .ctl #bGift{background:linear-gradient(90deg,#ff5fa2,#ff9a6b);color:#1a0610;border-color:transparent}
+.ask{position:fixed;inset:0;display:grid;place-items:center;z-index:60;background:radial-gradient(circle at 50% 45%,rgba(62,10,40,.9),rgba(5,3,8,.97));overflow:hidden}
+.ask[hidden]{display:none!important}
+.ask .box{position:relative;text-align:center;padding:24px;max-width:92%;animation:askPop .7s cubic-bezier(.2,1.5,.4,1) both}
+.ask .from{margin:0 0 6px;color:#ffc2dc;font:600 15px Manrope,sans-serif;letter-spacing:.04em}
+.ask h3{margin:0 0 22px;font:900 clamp(24px,5.4vw,44px)/1.15 Unbounded,sans-serif;background:linear-gradient(90deg,#ff7eb6,#ffd36b,#ff7eb6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:askShine 3s linear infinite}
+.ask .yn{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ask button{min-width:130px;min-height:56px;border-radius:999px;font:800 20px Unbounded,sans-serif;cursor:pointer}
+.ask .yes{border:0;background:linear-gradient(90deg,#ff4f98,#ff8a5c);color:#fff;box-shadow:0 0 28px rgba(255,79,152,.6);animation:askBeat 1.1s ease-in-out infinite}
+.ask .no{border:2px solid rgba(255,194,220,.6);background:transparent;color:#ffc2dc}
+.ask .msg{margin:16px 0 0;color:#ffe3ef;min-height:1.5em}
+.ask .hz{position:absolute;bottom:-40px;color:#ff7eb6;font-size:26px;animation:askUp 4.5s linear infinite;opacity:0}
+@keyframes askPop{from{transform:scale(.4);opacity:0}}
+@keyframes askShine{to{background-position:-200% 0}}
+@keyframes askBeat{50%{transform:scale(1.08)}}
+@keyframes askUp{10%{opacity:.9}to{transform:translateY(-560px) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ask .box,.ask h3,.ask .yes,.ask .hz{animation:none}.ask .hz{display:none}}
 .stage .ctl #bTape{background:rgba(255,90,160,.22);border-color:#ff7eb6}
 dialog#tape{width:min(560px,94vw);max-height:94vh;padding:0;border:1px solid #ff7eb6;border-radius:20px;background:var(--pan);color:var(--ink)}
 dialog#tape::backdrop{background:rgba(5,3,8,.82)}
@@ -97,7 +114,15 @@ dialog#tape::backdrop{background:rgba(5,3,8,.82)}
 <main class="app">
   <section class="stage" aria-label="Sahne">
     <canvas id="cv" width="900" height="900" role="img" aria-label="Abdülrezzak'ın tel kafes kafası; şarkı söylerken dili, çenesi ve dudakları hareket eder"></canvas>
-    <div class="ctl"><button type="button" id="bDance" aria-pressed="false">Dans modu</button><button type="button" id="bView">Görünümü sıfırla</button><button type="button" id="bTape" hidden>♥ Gizli kaset</button></div>
+    <div class="ctl"><button type="button" id="bDance" aria-pressed="false">Dans modu</button><button type="button" id="bView">Görünümü sıfırla</button><button type="button" id="bGift" hidden>♥ Bahadır'dan Nazlı'ya</button><button type="button" id="bTape" hidden>♥ Gizli kaset</button></div>
+    <div class="ask" id="ask" hidden role="dialog" aria-modal="false" aria-labelledby="askQ">
+      <div class="box">
+        <p class="from">Bahadır'dan Nazlı'ya</p>
+        <h3 id="askQ">Beraber düet yapar mıyız seninle?</h3>
+        <div class="yn"><button type="button" class="yes" id="askYes">Evet ♥</button><button type="button" class="no" id="askNo">Hayır</button></div>
+        <p class="msg" id="askMsg" role="status"></p>
+      </div>
+    </div>
     <div class="veil" id="veil"><b id="veilT">Abdülrezzak şarkıyı hazırlıyor…</b><div class="bar"><i id="veilB"></i></div></div>
     <p class="cap">Sürükle: döndür · Tekerlek ya da iki parmak: yakınlaştır · Çift tık: sıfırla</p>
   </section>
@@ -264,6 +289,7 @@ const IDEAS_EN=[
 const FOR_EN=[n=>`${n}, this song is just for you\nAbdulrezzak sings it too\nYour smile is like the morning sun\nI am so happy you are here`,
 n=>`Hey ${n}, get up and dance\nToday is your day\nSing it loud and sing it proud\nAbdulrezzak is here to stay`];
 const NAZLI_SONG="Bir gün Nazlı dedi ki bana\nSenin adın Abdülrezzak olsun\nO günden beri şarkı söylerim\nTeşekkürler Nazlı iyi ki varsın\nBu sahne senin alkış da senin";
+const GIFT_SONG="kankammmmm nasıll olmuşşşşşş\nbeğendinnn mi roobotu\nister şarkı ister söz\nne istersen yaparr buu\nismini de sen bulunca işte tamm olduu\nberaber düeet yapar mıyız seninlee\nüstüne bir de dans moduu\nseninle harika olurduu";
 const DEF="Merhaba, benim adım Abdülrezzak\nSesim borudan, telden yapıldı\nSen yaz sözünü, ben söyleyeyim\nBu şarkı bugün senin için";
 
 /* ================= TEXT ================= */
@@ -928,7 +954,7 @@ function sync(){
   document.querySelectorAll('#tempo button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.tempo));
   document.querySelectorAll('#gender button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gen));
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lang));
-  $('#humBox').hidden=S.scene!=='hum';$('#bTape').hidden=S.scene!=='nazli';$('#bDance').setAttribute('aria-pressed',!!S.dance);
+  $('#humBox').hidden=S.scene!=='hum';$('#bGift').hidden=S.scene!=='nazli';$('#bTape').hidden=S.scene!=='nazli'||!tapeUnlocked();if(S.scene!=='nazli')$('#ask').hidden=true;$('#bDance').setAttribute('aria-pressed',!!S.dance);
   $('#scDesc').textContent=scene().d;$('#chDesc').textContent=char().d;
   const L=parse(lyr.value,99,S.lang);const n=L.reduce((a,l)=>a+l.length,0);
   $('#lyrInfo').textContent=L.length?`${Math.min(L.length,10)} dize, ${n} hece${L.length>10?' · ilk 10 dize söylenir':''}`:'Bir şeyler yaz, Abdülrezzak söylesin.';
@@ -987,9 +1013,10 @@ async function build(){
   const buf=ac.createBuffer(2,len,SR);buf.copyToChannel(L,0);buf.copyToChannel(R,1);
   cache={key,buf,song,vo,sc};veil(false);return cache;
 }
-function stop(){if(silentEl)try{silentEl.pause()}catch(e){}if(play){try{play.src.stop()}catch(e){}play=null}if(rec&&rec.state==='recording')rec.stop();setBtns()}
+function stop(){giftPending=false;if(silentEl)try{silentEl.pause()}catch(e){}if(play){try{play.src.stop()}catch(e){}play=null}if(rec&&rec.state==='recording')rec.stop();setBtns()}
 function setBtns(busy){const b=$('#bSing');b.disabled=!!busy;b.textContent=play?'Durdur':'Söylet';b.classList.toggle('stop',!!play);const r=$('#bRec');r.disabled=!!busy||(!!play&&!(rec&&rec.state==='recording'));r.classList.toggle('on',!!(rec&&rec.state==='recording'));r.textContent=rec&&rec.state==='recording'?'Kaydediliyor…':'Video çek'}
-let silentEl=null;
+let silentEl=null,giftPending=false;
+const tapeUnlocked=()=>{try{return!!(localStorage.getItem('abdYes')||localStorage.getItem('abdTape'))}catch(e){return false}};
 function silentUrl(){const n=4000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
@@ -1017,7 +1044,7 @@ async function start(record){
   }
   const t0=ac.currentTime+.08;src.start(t0);
   play={src,t0,C};
-  src.onended=()=>{if(play&&play.src===src){play=null;if(silentEl)try{silentEl.pause()}catch(e){}if(rec&&rec.state==='recording')setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),300);setBtns();status('Bitti. Tekrar dinlemek için Söylet.')}};
+  src.onended=()=>{if(play&&play.src===src){play=null;if(silentEl)try{silentEl.pause()}catch(e){}if(giftPending){giftPending=false;setTimeout(askDuet,700)}if(rec&&rec.state==='recording')setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),300);setBtns();status('Bitti. Tekrar dinlemek için Söylet.')}};
   setBtns();status(record?'Video kaydediliyor, şarkı bitince hazır olacak.':`${C.sc.n} sahnesinde, ${char().n} söylüyor.`);
 }
 let vidBlob=null,vidExt='webm';
@@ -1032,6 +1059,16 @@ $('#bDl').onclick=async()=>{
 };
 $('#bSing').onclick=()=>{if(!play)unlockAudio();start(false)};
 $('#bRec').onclick=()=>{if(rec&&rec.state==='recording'){stop();return}if(!play)unlockAudio();start(true)};
+$('#bGift').onclick=()=>{unlockAudio();if(play)stop();$('#ask').hidden=true;S.scene='nazli';S.lang='tr';S.dance=true;lyr.value=GIFT_SONG;S.lyr=lyr.value;cache=null;sync();start(false).then(()=>{if(play&&lyr.value===GIFT_SONG)giftPending=true})};
+let noCount=0;
+function askDuet(){if(S.scene!=='nazli')return;noCount=0;const a=$('#ask');$('#askMsg').textContent='';$('#askNo').textContent='Hayır';$('#askNo').hidden=false;
+  a.querySelectorAll('.hz').forEach(x=>x.remove());
+  for(let i=0;i<12;i++){const h=document.createElement('span');h.className='hz';h.textContent='♥';h.setAttribute('aria-hidden','true');h.style.left=(4+i*8)+'%';h.style.animationDelay=(i*.37%4.5)+'s';h.style.fontSize=(18+(i*7)%22)+'px';a.appendChild(h)}
+  a.hidden=false;$('#askYes').focus()}
+$('#askYes').onclick=()=>{try{localStorage.setItem('abdYes','1')}catch(e){}$('#askMsg').textContent='Yaşasın! Gizli kaset açılıyor ♥';sync();setTimeout(()=>{$('#ask').hidden=true;$('#bTape').click()},900)};
+$('#askNo').onclick=()=>{noCount++;if(noCount===1){$('#askNo').textContent='Emin misin?';$('#askMsg').textContent='Abdülrezzak biraz üzüldü…'}
+  else{$('#askNo').hidden=true;$('#askMsg').textContent='Olsun, Abdülrezzak seni bekleyecek ♥';setTimeout(()=>{$('#ask').hidden=true},2600)}};
+
 /* ================= SECRET TAPE ================= */
 const TAPE={url:'duet.bin',size:18433236,it:300000,salt:'23fENzUlMXx+L99aORAgsw==',iv:'79ZbOI9mffyLFkbW',civ:'zv54tC+2Lsa1EYNv',chk:'7TDrESVrJD0JTNAbC/cOrzdg18mf'};
 const tapeD=$('#tape'),tapeV=$('#tapeV'),tapeInfo=t=>{$('#tapeInfo').textContent=t};
