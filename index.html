@@ -87,12 +87,10 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .ask .yes{border:0;background:linear-gradient(90deg,#ff4f98,#ff8a5c);color:#fff;box-shadow:0 0 28px rgba(255,79,152,.6);animation:askBeat 1.1s ease-in-out infinite}
 .ask .no{border:2px solid rgba(255,194,220,.6);background:transparent;color:#ffc2dc}
 .ask .msg{margin:16px 0 0;color:#ffe3ef;min-height:1.5em}
-.ask .hz{position:absolute;bottom:-40px;color:#ff7eb6;font-size:26px;animation:askUp 4.5s linear infinite;opacity:0}
 @keyframes askPop{from{transform:scale(.4);opacity:0}}
 @keyframes askShine{to{background-position:-200% 0}}
 @keyframes askBeat{50%{transform:scale(1.08)}}
-@keyframes askUp{10%{opacity:.9}to{transform:translateY(-560px) rotate(25deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.ask .box,.ask h3,.ask .yes,.ask .hz{animation:none}.ask .hz{display:none}}
+@media(prefers-reduced-motion:reduce){.ask .box,.ask h3,.ask .yes{animation:none}}
 .stage .ctl #bTape{background:rgba(255,90,160,.22);border-color:#ff7eb6}
 dialog#tape{width:min(560px,94vw);max-height:94vh;padding:0;border:1px solid #ff7eb6;border-radius:20px;background:var(--pan);color:var(--ink)}
 dialog#tape::backdrop{background:rgba(5,3,8,.82)}
@@ -289,7 +287,7 @@ const IDEAS_EN=[
 const FOR_EN=[n=>`${n}, this song is just for you\nAbdulrezzak sings it too\nYour smile is like the morning sun\nI am so happy you are here`,
 n=>`Hey ${n}, get up and dance\nToday is your day\nSing it loud and sing it proud\nAbdulrezzak is here to stay`];
 const NAZLI_SONG="Bir gün Nazlı dedi ki bana\nSenin adın Abdülrezzak olsun\nO günden beri şarkı söylerim\nTeşekkürler Nazlı iyi ki varsın\nBu sahne senin alkış da senin";
-const GIFT_SONG="kankammmmm nasıll olmuşşşşşş\nbeğendinnn mi roobotu\nister şarkı ister söz\nne istersen yaparr buu\nismini de sen bulunca işte tamm olduu\nberaber düeet yapar mıyız seninlee\nüstüne bir de dans moduu\nseninle harika olurduu";
+const GIFT_SONG="kankammmmm nasıll olmuşşşşşş\nbeğendinnn mi roobotu\nister şarkı ister söz\nne istersen yaparr buu\nismini de sen bulunca işte tamm olduu\nüstüne bir de dans moduu\nberaber düeet yapar mıyız seninlee\nseninle harika olurduu";
 const DEF="Merhaba, benim adım Abdülrezzak\nSesim borudan, telden yapıldı\nSen yaz sözünü, ben söyleyeyim\nBu şarkı bugün senin için";
 
 /* ================= TEXT ================= */
@@ -1062,8 +1060,6 @@ $('#bRec').onclick=()=>{if(rec&&rec.state==='recording'){stop();return}if(!play)
 $('#bGift').onclick=()=>{unlockAudio();if(play)stop();$('#ask').hidden=true;S.scene='nazli';S.lang='tr';S.dance=true;lyr.value=GIFT_SONG;S.lyr=lyr.value;cache=null;sync();start(false).then(()=>{if(play&&lyr.value===GIFT_SONG)giftPending=true})};
 let noCount=0;
 function askDuet(){if(S.scene!=='nazli')return;noCount=0;const a=$('#ask');$('#askMsg').textContent='';$('#askNo').textContent='Hayır';$('#askNo').hidden=false;
-  a.querySelectorAll('.hz').forEach(x=>x.remove());
-  for(let i=0;i<12;i++){const h=document.createElement('span');h.className='hz';h.textContent='♥';h.setAttribute('aria-hidden','true');h.style.left=(4+i*8)+'%';h.style.animationDelay=(i*.37%4.5)+'s';h.style.fontSize=(18+(i*7)%22)+'px';a.appendChild(h)}
   a.hidden=false;$('#askYes').focus()}
 $('#askYes').onclick=()=>{try{localStorage.setItem('abdYes','1')}catch(e){}$('#askMsg').textContent='Yaşasın! Gizli kaset açılıyor ♥';sync();setTimeout(()=>{$('#ask').hidden=true;$('#bTape').click()},900)};
 $('#askNo').onclick=()=>{noCount++;if(noCount===1){$('#askNo').textContent='Emin misin?';$('#askMsg').textContent='Abdülrezzak biraz üzüldü…'}
@@ -1124,6 +1120,7 @@ function karaoke(c,s,C,t){
   parts.forEach((p,i)=>{c.fillStyle=i<cur?'#f6ecdd':i===cur?'#ff5a47':'rgba(246,236,221,.42)';if(i===cur){c.shadowColor='#ff5a47';c.shadowBlur=18}c.fillText(p,x,0);c.shadowBlur=0;x+=c.measureText(p).width});
   c.restore();
 }
+const askEl=$('#ask');
 const glowC=document.createElement('canvas'),gcx=glowC.getContext('2d');
 let G3=null;try{G3=make3D()}catch(e){G3=null}
 if(!G3)$('.cap').textContent='3D görünüm bu tarayıcıda açılamadı, düz görünüm kullanılıyor.';
@@ -1148,7 +1145,7 @@ function frame(ts){
   const blink=t>blinkT&&!reduce;
   const idle=reduce?RESTD:(()=>{const r=Float32Array.from(RESTD);const b=(Math.sin(t*1.1)+1)/2;for(let i=30;i<44;i++)r[i]=Math.max(.5,r[i]-.5+b*.15);return r})();
   if(G3){
-    G3.update({fr:fr||idle,hue,acc,mode,t:reduce?0:t,b:bt,playing,dance:S.dance,scid,level,blink,pulse,nazli:scid==='nazli'});
+    G3.update({fr:fr||idle,hue,acc,mode,t:reduce?0:t,b:bt,playing,dance:S.dance,scid,level,blink,pulse,nazli:scid==='nazli'&&askEl.hidden});
     const gl=G3.render(s),gw=Math.max(32,Math.round(s/5));
     if(glowC.width!==gw){glowC.width=gw;glowC.height=gw}
     gcx.clearRect(0,0,gw,gw);gcx.drawImage(gl,0,0,gw,gw);
