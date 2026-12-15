@@ -329,7 +329,7 @@ function parse(text,maxLines=10,lang='tr'){
       parts.forEach(([a,b],i)=>sy.push({d:m[0].slice(a,b),s:w.slice(a,b),ws:i===0&&sy.length>0,we:i===parts.length-1}));
     }
     if(!sy.length)continue;src++;
-    for(let i=0;i<sy.length;i+=14){const ch=sy.slice(i,i+14);ch[0]={...ch[0],ws:false};ch.src=src;lines.push(ch)}
+    for(let i=0;i<sy.length;i+=28){const ch=sy.slice(i,i+28);ch[0]={...ch[0],ws:false};ch.src=src;lines.push(ch)}
   }
   return lines.slice(0,maxLines);
 }
@@ -518,7 +518,7 @@ function compose(lines,sc,tempo,gen,seedTxt){
     const S=ln.length;let step=sc.step;
     if(sc.rap)step=S>9?1:2;
     if(S*step<bar*.5&&!sc.rap)step*=2;
-    const need=S*step+2;let bars=Math.ceil(need/bar);bars=bars<=1?1:bars<=2?2:4;
+    const need=S*step+2;let bars=Math.ceil(need/bar);bars=bars<=1?1:bars<=2?2:bars<=4?4:8;
     const tot=bars*bar;const du=Array(S).fill(step);
     let free=tot-S*step-2;
     if(free>0){const add=Math.min(free,Math.max(step,Math.floor(bar/2)));du[S-1]+=add;free-=add}
@@ -1113,11 +1113,13 @@ function karaoke(c,s,C,t){
   const ln=C.song.lines[li];if(!ln)return;
   const cur=k>=0&&ns[k].li===li?ns[k].si:-1;
   c.save();const fz=s*.042;c.font=`800 ${fz}px Manrope,sans-serif`;
-  const parts=ln.map(x=>(x.ws?' ':'')+x.d);const w=parts.reduce((a,p)=>a+c.measureText(p).width,0);
-  const sc=Math.min(1,s*.9/w);c.translate(s/2,s*.93);c.scale(sc,sc);
-  const g=c.createLinearGradient(0,-fz*1.6,0,fz);c.fillStyle='rgba(7,5,11,.75)';c.fillRect(-w/2-20,-fz*1.15,w+40,fz*1.7);
-  let x=-w/2;c.textBaseline='middle';
-  parts.forEach((p,i)=>{c.fillStyle=i<cur?'#f6ecdd':i===cur?'#ff5a47':'rgba(246,236,221,.42)';if(i===cur){c.shadowColor='#ff5a47';c.shadowBlur=18}c.fillText(p,x,0);c.shadowBlur=0;x+=c.measureText(p).width});
+  const parts=ln.map(x=>(x.ws?' ':'')+x.d),pw=parts.map(p=>c.measureText(p).width);const W=pw.reduce((a,b)=>a+b,0);
+  let rows=[[0,parts.length]];
+  if(W>s*.9){let best=-1,bd=1e9,acc=0;for(let i=1;i<parts.length;i++){acc+=pw[i-1];if(ln[i].ws&&Math.abs(acc-W/2)<bd){bd=Math.abs(acc-W/2);best=i}}if(best>0)rows=[[0,best],[best,parts.length]]}
+  const rw=rows.map(([a,b])=>pw.slice(a,b).reduce((x,y)=>x+y,0)-(a>0&&parts[a].startsWith(' ')?c.measureText(' ').width:0)),mw=Math.max(...rw);
+  const sc=Math.min(1,s*.9/mw),lh=fz*1.25,y0=s*.93-(rows.length-1)*lh*sc;c.translate(s/2,y0);c.scale(sc,sc);
+  c.fillStyle='rgba(7,5,11,.75)';c.fillRect(-mw/2-20,-fz*1.15,mw+40,fz*1.7+(rows.length-1)*lh);c.textBaseline='middle';
+  rows.forEach(([a,b],r)=>{let x=-rw[r]/2;for(let i=a;i<b;i++){const p=i===a?parts[i].trimStart():parts[i];c.fillStyle=i<cur?'#f6ecdd':i===cur?'#ff5a47':'rgba(246,236,221,.42)';if(i===cur){c.shadowColor='#ff5a47';c.shadowBlur=18}c.fillText(p,x,r*lh);c.shadowBlur=0;x+=c.measureText(p).width}});
   c.restore();
 }
 const askEl=$('#ask');
