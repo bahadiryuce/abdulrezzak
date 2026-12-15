@@ -318,7 +318,7 @@ function en(w){
   return o.replace(/([bdgvmnlɹæeıɔəaiouw])s$/,'$1z');
 }
 function parse(text,maxLines=10,lang='tr'){
-  const lines=[];
+  const lines=[];let src=-1;
   for(const raw of text.split(/\n/)){
     const sy=[];
     if(lang==='en'){for(const m of raw.matchAll(/[A-Za-z][A-Za-z']*/g)){const ph=en(m[0]),parts=syl(ph);if(!parts)continue;const L=m[0].length,k=parts.length;
@@ -328,8 +328,8 @@ function parse(text,maxLines=10,lang='tr'){
       const parts=syl(w);if(!parts)continue;
       parts.forEach(([a,b],i)=>sy.push({d:m[0].slice(a,b),s:w.slice(a,b),ws:i===0&&sy.length>0,we:i===parts.length-1}));
     }
-    if(!sy.length)continue;
-    for(let i=0;i<sy.length;i+=14){const ch=sy.slice(i,i+14);ch[0]={...ch[0],ws:false};lines.push(ch)}
+    if(!sy.length)continue;src++;
+    for(let i=0;i<sy.length;i+=14){const ch=sy.slice(i,i+14);ch[0]={...ch[0],ws:false};ch.src=src;lines.push(ch)}
   }
   return lines.slice(0,maxLines);
 }
@@ -538,7 +538,7 @@ function compose(lines,sc,tempo,gen,seedTxt){
       }
       mem[key]=degs}
     const t0=pos*st;let p=pos;
-    ln.forEach((s,i)=>{notes.push({t0:p*st,dur:du[i]*st,m:deg2m(degs[i],vroot)+(sc.meow&&li===lines.length-1&&s.s.startsWith('mi')?12:0),s:s.s,we:s.we,li,si:i,part:sc.duet?li%2:0});p+=du[i]});
+    ln.forEach((s,i)=>{notes.push({t0:p*st,dur:du[i]*st,m:deg2m(degs[i],vroot)+(sc.meow&&li===lines.length-1&&s.s.startsWith('mi')?12:0),s:s.s,we:s.we,li,si:i,part:sc.duet?(ln.src??li)%2:0});p+=du[i]});
     lineSpan.push([t0,(pos+tot)*st]);
     pos+=tot;
   });
